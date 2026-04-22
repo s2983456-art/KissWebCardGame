@@ -1,35 +1,29 @@
-# 火鳳風格自動戰鬥 Web Card Game
+# 烈焰三國 Web Card Game
 
-這是一個可部署到 **GitHub Pages** 的純前端卡牌遊戲原型。核心流程改為：
+這是一個可直接部署到 **GitHub Pages** 的純前端卡牌對戰小遊戲（HTML/CSS/JavaScript）。
 
-1. 玩家先組好卡組（12 張）
-2. 對戰開始後雙方自動出牌、自動攻擊
-3. 玩家可逐回合觀戰，或一鍵自動打到結束
+> 說明：本專案為原創實作，採用「三國風格回合制卡牌」機制，未使用任何第三方受版權保護素材。
 
-## 玩法重點
+## 遊玩方式
 
-- 每張卡最多可放 4 張，卡組總數固定 12 張。
-- 對局開始後，雙方每回合會：
-  - 能量上升並補滿（上限 10）
-  - 抽 1 張牌
-  - 自動打出可負擔的武將
-  - 依戰場順序自動戰鬥（優先打對方前排，無前排則直擊主公）
-- 任一方主公生命歸零即結束。
+- 我方與敵方主公初始生命皆為 20。
+- 每回合會提升最大能量（上限 10）、補滿能量並抽 1 張牌。
+- 打出手牌中的武將卡到戰場（上限 5 位）。
+- 武將可在之後回合攻擊敵方武將或主公。
+- 法術卡會自動施放到敵方單位（若無單位則打主公）。
+- 任一方主公生命歸 0 時結束對局。
 
 ## 本機執行
 
-直接打開 `index.html`，或使用：
+直接開啟 `index.html` 即可遊玩。
 
-```bash
-python3 -m http.server 8000
-```
+## 發佈到 GitHub Pages
 
-再訪問 `http://localhost:8000`。
+1. 將專案推到 GitHub repository。
+2. 進入 **Settings → Pages**。
+3. 在 **Build and deployment** 選擇：
+   - Source: `Deploy from a branch`
+   - Branch: `main`（或你的預設分支）
+   - Folder: `/ (root)`
+4. 儲存後等待部署完成，即可在 Pages 網址遊玩。
 
-## GitHub Pages 發布
-
-1. Push 到 GitHub。
-2. 到 `Settings -> Pages`。
-3. Source 選 `Deploy from a branch`。
-4. Branch 選主分支（例如 `main`）與 `/root`。
-5. 儲存後等待部署完成。

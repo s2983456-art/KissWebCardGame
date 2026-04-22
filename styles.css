@@ -1,9 +1,11 @@
 :root {
-  --bg: #13131d;
-  --panel: #1f2333;
-  --line: #ffffff2b;
-  --text: #e9edff;
-  --accent: #ffd166;
+  --bg: #12121a;
+  --panel: #1f1f2c;
+  --panel-alt: #2a2a3d;
+  --text: #f0f2ff;
+  --accent: #ffc857;
+  --danger: #f45b69;
+  --ok: #53dd6c;
 }
 
 * {
@@ -13,148 +15,133 @@
 body {
   margin: 0;
   font-family: "Noto Sans TC", system-ui, sans-serif;
-  background: radial-gradient(circle at top, #2b2f46, #111320 60%);
+  background: radial-gradient(circle at top, #25253a, var(--bg) 55%);
   color: var(--text);
 }
 
-.app {
-  max-width: 1100px;
+.game {
+  max-width: 1080px;
   margin: 0 auto;
   padding: 1rem;
 }
 
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 1rem;
-  margin-bottom: 1rem;
-}
-
-.sub {
-  opacity: 0.85;
-  margin-top: -0.25rem;
-}
-
-.deck-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.6rem;
-}
-
-.deck-row {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0.6rem;
-  background: #171b29;
-}
-
-.deck-row h4 {
-  margin: 0 0 0.35rem;
-}
-
-.deck-row p {
-  margin: 0.2rem 0;
-  font-size: 0.92rem;
-}
-
-.counter {
+.topbar {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.4rem;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
 }
 
 button {
-  border: 1px solid var(--line);
-  background: #2e3550;
+  border: 1px solid #ffffff22;
+  background: var(--panel-alt);
   color: var(--text);
-  border-radius: 8px;
-  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  padding: 0.55rem 0.85rem;
   cursor: pointer;
 }
 
+button:hover {
+  filter: brightness(1.1);
+}
+
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
-.deck-summary,
-.actions {
-  margin-top: 0.8rem;
+.status-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.8rem;
+  margin-block: 1rem;
+}
+
+.hero,
+.center-info {
+  background: var(--panel);
+  border: 1px solid #ffffff22;
+  border-radius: 14px;
+  padding: 0.75rem;
+}
+
+.center-info {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.board > div,
+section {
+  margin-bottom: 0.9rem;
+}
+
+.lane,
+.hand {
+  min-height: 140px;
+  display: flex;
   gap: 0.5rem;
-  align-items: center;
-}
-
-.status-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 0.75rem;
-}
-
-.status-grid article {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0.65rem;
-  background: #171b29;
-}
-
-.status-grid h3,
-.board-grid h4 {
-  margin-top: 0;
-}
-
-.board-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-top: 0.9rem;
-}
-
-.lane {
-  min-height: 110px;
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-  padding: 0.5rem;
-  display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  background: #00000030;
+  border: 1px dashed #ffffff2f;
+  border-radius: 12px;
+  padding: 0.5rem;
 }
 
-.unit-card {
-  min-width: 95px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 0.4rem;
-  background: #232945;
+.card {
+  width: 145px;
+  text-align: left;
+  background: linear-gradient(180deg, #313154, #1f1f35);
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  padding: 0.5rem;
 }
 
-.unit-card .name {
+.card.selected {
+  outline: 2px solid var(--accent);
+}
+
+.card.exhausted {
+  opacity: 0.7;
+}
+
+.card-title {
   font-weight: 700;
+  margin-bottom: 0.2rem;
 }
 
-.unit-card .stats {
-  font-size: 0.9rem;
+.card-line {
+  font-size: 0.92rem;
+}
+
+.card-text {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  color: #d6d8ef;
 }
 
 .log {
-  height: 230px;
+  height: 160px;
   overflow: auto;
-  border: 1px solid var(--line);
+  background: #0b0b12;
+  border: 1px solid #ffffff1f;
   border-radius: 10px;
-  background: #0e101b;
-  padding: 0.55rem;
+  padding: 0.5rem;
+  font-size: 0.92rem;
 }
 
 .log p {
   margin: 0.2rem 0;
-  font-size: 0.92rem;
 }
 
-@media (max-width: 800px) {
-  .board-grid {
+@media (max-width: 900px) {
+  .status-row {
     grid-template-columns: 1fr;
   }
 }

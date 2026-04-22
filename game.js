@@ -1,192 +1,99 @@
-const DECK_TARGET = 12;
-const DECK_MAX_COPY = 4;
-const HERO_HP = 25;
-const BOARD_LIMIT = 5;
+const MAX_BOARD = 5;
+const HERO_HP = 20;
+const START_HAND = 3;
+const DECK_SIZE = 30;
 
-const cardPool = [
-  { key: "scout", name: "白羽斥候", cost: 1, atk: 1, hp: 2, text: "低費鋪場" },
-  { key: "spear", name: "重甲槍兵", cost: 2, atk: 2, hp: 3, text: "標準前排" },
-  { key: "archer", name: "烈弓射手", cost: 3, atk: 3, hp: 2, text: "中速輸出" },
-  { key: "cavalry", name: "虎豹騎", cost: 4, atk: 4, hp: 3, text: "壓制型武將" },
-  { key: "vanguard", name: "先鋒都尉", cost: 5, atk: 5, hp: 5, text: "高費中堅" },
-  { key: "guardian", name: "龍膽衛", cost: 6, atk: 6, hp: 7, text: "後期主力" }
+const unitPool = [
+  { name: "白羽斥候", cost: 1, atk: 1, hp: 2, text: "低費鋪場。" },
+  { name: "重甲槍兵", cost: 2, atk: 2, hp: 3, text: "標準前排。" },
+  { name: "烈弓射手", cost: 3, atk: 3, hp: 2, text: "高攻低血。" },
+  { name: "虎豹騎", cost: 4, atk: 4, hp: 3, text: "中期壓制。" },
+  { name: "飛將突騎", cost: 5, atk: 5, hp: 4, text: "終結壓力。" },
+  { name: "龍膽衛", cost: 6, atk: 6, hp: 6, text: "重型武將。" }
+];
+
+const spellPool = [
+  { name: "火計", cost: 2, damage: 2, text: "對任一敵方目標造成 2 點傷害。" },
+  { name: "突襲", cost: 3, damage: 3, text: "對任一敵方目標造成 3 點傷害。" }
 ];
 
 const state = {
-  selectedDeck: Object.fromEntries(cardPool.map((c) => [c.key, 0])),
-  battle: null,
-  running: false
+  turn: 1,
+  active: "player",
+  selectedAttackerId: null,
+  player: null,
+  enemy: null,
+  over: false
 };
 
 const ui = {
-  deckList: document.querySelector("#deckList"),
-  deckCount: document.querySelector("#deckCount"),
-  autoFillBtn: document.querySelector("#autoFillBtn"),
-  resetDeckBtn: document.querySelector("#resetDeckBtn"),
-  startBattleBtn: document.querySelector("#startBattleBtn"),
   playerHp: document.querySelector("#playerHp"),
   enemyHp: document.querySelector("#enemyHp"),
   playerEnergy: document.querySelector("#playerEnergy"),
   playerMaxEnergy: document.querySelector("#playerMaxEnergy"),
   enemyEnergy: document.querySelector("#enemyEnergy"),
   enemyMaxEnergy: document.querySelector("#enemyMaxEnergy"),
-  playerDeckSize: document.querySelector("#playerDeckSize"),
-  enemyDeckSize: document.querySelector("#enemyDeckSize"),
-  playerHandSize: document.querySelector("#playerHandSize"),
-  enemyHandSize: document.querySelector("#enemyHandSize"),
-  turnNumber: document.querySelector("#turnNumber"),
-  battleState: document.querySelector("#battleState"),
-  nextTurnBtn: document.querySelector("#nextTurnBtn"),
-  autoRunBtn: document.querySelector("#autoRunBtn"),
-  newMatchBtn: document.querySelector("#newMatchBtn"),
+  playerDeck: document.querySelector("#playerDeck"),
+  enemyDeck: document.querySelector("#enemyDeck"),
+  playerHandCount: document.querySelector("#playerHandCount"),
+  enemyHand: document.querySelector("#enemyHand"),
+  turnLabel: document.querySelector("#turnLabel"),
+  activeLabel: document.querySelector("#activeLabel"),
+  hint: document.querySelector("#hint"),
   playerBoard: document.querySelector("#playerBoard"),
   enemyBoard: document.querySelector("#enemyBoard"),
-  battleLog: document.querySelector("#battleLog")
+  playerHand: document.querySelector("#playerHand"),
+  log: document.querySelector("#log"),
+  endTurnBtn: document.querySelector("#endTurnBtn"),
+  newGameBtn: document.querySelector("#newGameBtn"),
+  enemyHeroCard: document.querySelector("#enemyHeroCard")
 };
 
 function shuffle(arr) {
-  const list = [...arr];
-  for (let i = list.length - 1; i > 0; i -= 1) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return list;
+  return copy;
 }
 
-function totalDeckCount() {
-  return Object.values(state.selectedDeck).reduce((a, b) => a + b, 0);
-}
-
-function updateDeckCountUI() {
-  const count = totalDeckCount();
-  ui.deckCount.textContent = String(count);
-  ui.startBattleBtn.disabled = count !== DECK_TARGET;
-}
-
-function adjustDeck(key, delta) {
-  const count = totalDeckCount();
-  const current = state.selectedDeck[key];
-  if (delta > 0) {
-    if (count >= DECK_TARGET || current >= DECK_MAX_COPY) return;
-    state.selectedDeck[key] += 1;
-  } else {
-    if (current <= 0) return;
-    state.selectedDeck[key] -= 1;
-  }
-  renderDeckBuilder();
-}
-
-function resetDeck() {
-  cardPool.forEach((c) => {
-    state.selectedDeck[c.key] = 0;
-  });
-  renderDeckBuilder();
-}
-
-function autoFillDeck() {
-  resetDeck();
-  let remaining = DECK_TARGET;
-  while (remaining > 0) {
-    for (const c of cardPool) {
-      if (remaining === 0) break;
-      if (state.selectedDeck[c.key] >= DECK_MAX_COPY) continue;
-      state.selectedDeck[c.key] += 1;
-      remaining -= 1;
-    }
-  }
-  renderDeckBuilder();
-}
-
-function renderDeckBuilder() {
-  ui.deckList.innerHTML = "";
-  cardPool.forEach((card) => {
-    const row = document.createElement("div");
-    row.className = "deck-row";
-    row.innerHTML = `
-      <h4>${card.name}</h4>
-      <p>費用 ${card.cost}｜攻 ${card.atk} / 血 ${card.hp}</p>
-      <p>${card.text}</p>
-      <div class="counter">
-        <button data-act="minus">-</button>
-        <strong>${state.selectedDeck[card.key]}</strong>
-        <button data-act="plus">+</button>
-      </div>
-    `;
-
-    row.querySelector('[data-act="minus"]').addEventListener("click", () => adjustDeck(card.key, -1));
-    row.querySelector('[data-act="plus"]').addEventListener("click", () => adjustDeck(card.key, 1));
-    ui.deckList.append(row);
-  });
-  updateDeckCountUI();
-}
-
-function buildDeckFromSelection(selection) {
-  const result = [];
-  for (const c of cardPool) {
-    const n = selection[c.key] || 0;
-    for (let i = 0; i < n; i += 1) {
-      result.push({
+function buildDeck() {
+  const deck = [];
+  for (let i = 0; i < DECK_SIZE; i += 1) {
+    if (Math.random() < 0.75) {
+      const base = unitPool[Math.floor(Math.random() * unitPool.length)];
+      deck.push({
         id: crypto.randomUUID(),
-        key: c.key,
-        name: c.name,
-        cost: c.cost,
-        atk: c.atk,
-        hp: c.hp,
-        maxHp: c.hp
+        type: "unit",
+        ...base,
+        maxHp: base.hp,
+        canAttack: false
       });
+    } else {
+      const base = spellPool[Math.floor(Math.random() * spellPool.length)];
+      deck.push({ id: crypto.randomUUID(), type: "spell", ...base });
     }
   }
-  return shuffle(result);
+  return shuffle(deck);
 }
 
-function makeEnemyDeck() {
-  const dummy = {};
-  cardPool.forEach((c) => {
-    dummy[c.key] = 0;
-  });
-
-  let remaining = DECK_TARGET;
-  while (remaining > 0) {
-    const c = cardPool[Math.floor(Math.random() * cardPool.length)];
-    if (dummy[c.key] >= DECK_MAX_COPY) continue;
-    dummy[c.key] += 1;
-    remaining -= 1;
-  }
-
-  return buildDeckFromSelection(dummy);
-}
-
-function initBattle() {
-  const playerDeck = buildDeckFromSelection(state.selectedDeck);
-  const enemyDeck = makeEnemyDeck();
-
-  state.battle = {
-    turn: 1,
-    over: false,
-    winner: null,
-    player: {
-      hp: HERO_HP,
-      energy: 0,
-      maxEnergy: 0,
-      deck: playerDeck,
-      hand: [],
-      board: []
-    },
-    enemy: {
-      hp: HERO_HP,
-      energy: 0,
-      maxEnergy: 0,
-      deck: enemyDeck,
-      hand: [],
-      board: []
-    }
+function makeSide(name) {
+  return {
+    name,
+    hp: HERO_HP,
+    energy: 0,
+    maxEnergy: 0,
+    deck: buildDeck(),
+    hand: [],
+    board: []
   };
+}
 
-  draw(state.battle.player, 3);
-  draw(state.battle.enemy, 3);
-  addLog("對局開始：雙方完成配牌，進入自動戰鬥。", true);
-  setBattleControls(true);
-  renderBattle();
+function addLog(text) {
+  const p = document.createElement("p");
+  p.textContent = `• ${text}`;
+  ui.log.prepend(p);
 }
 
 function draw(side, n = 1) {
@@ -196,160 +103,286 @@ function draw(side, n = 1) {
   }
 }
 
-function addLog(text, clear = false) {
-  if (clear) ui.battleLog.innerHTML = "";
-  const p = document.createElement("p");
-  p.textContent = `• ${text}`;
-  ui.battleLog.prepend(p);
+function resetGame() {
+  state.turn = 1;
+  state.active = "player";
+  state.selectedAttackerId = null;
+  state.over = false;
+  state.player = makeSide("player");
+  state.enemy = makeSide("enemy");
+
+  draw(state.player, START_HAND);
+  draw(state.enemy, START_HAND);
+
+  startTurn("player", true);
+  addLog("新對局開始。你的回合。\n");
+  render();
 }
 
-function setBattleControls(enabled) {
-  ui.nextTurnBtn.disabled = !enabled;
-  ui.autoRunBtn.disabled = !enabled;
-  ui.newMatchBtn.disabled = !enabled;
+function startTurn(sideName, keepTurn = false) {
+  const side = state[sideName];
+  if (!keepTurn) {
+    state.turn += sideName === "player" ? 1 : 0;
+  }
+  side.maxEnergy = Math.min(10, side.maxEnergy + 1);
+  side.energy = side.maxEnergy;
+  draw(side, 1);
+  side.board.forEach((u) => {
+    u.canAttack = true;
+  });
 }
 
-function playUnitsAutomatically(side, tag) {
+function endTurn() {
+  if (state.over || state.active !== "player") return;
+  state.selectedAttackerId = null;
+  state.active = "enemy";
+  startTurn("enemy");
+  render();
+  window.setTimeout(aiTurn, 450);
+}
+
+function spendEnergy(side, cost) {
+  if (side.energy < cost) return false;
+  side.energy -= cost;
+  return true;
+}
+
+function summonUnit(sideName, cardIndex) {
+  const side = state[sideName];
+  if (state.over || side.board.length >= MAX_BOARD) return;
+  const card = side.hand[cardIndex];
+  if (!card || card.type !== "unit") return;
+  if (!spendEnergy(side, card.cost)) return;
+  side.hand.splice(cardIndex, 1);
+  side.board.push({ ...card, canAttack: false, id: crypto.randomUUID() });
+  addLog(`${sideName === "player" ? "你" : "敵方"}召喚「${card.name}」。`);
+  checkGameOver();
+  render();
+}
+
+function castSpell(sideName, cardIndex, targetType = "hero", targetId = null) {
+  const self = state[sideName];
+  const foe = sideName === "player" ? state.enemy : state.player;
+  const card = self.hand[cardIndex];
+  if (!card || card.type !== "spell" || !spendEnergy(self, card.cost)) return false;
+
+  self.hand.splice(cardIndex, 1);
+  if (targetType === "unit") {
+    const target = foe.board.find((u) => u.id === targetId);
+    if (!target) return false;
+    target.hp -= card.damage;
+    addLog(`${sideName === "player" ? "你" : "敵方"}施放「${card.name}」對「${target.name}」造成 ${card.damage} 傷害。`);
+    if (target.hp <= 0) {
+      foe.board = foe.board.filter((u) => u.id !== target.id);
+      addLog(`「${target.name}」陣亡。`);
+    }
+  } else {
+    foe.hp -= card.damage;
+    addLog(`${sideName === "player" ? "你" : "敵方"}施放「${card.name}」對主公造成 ${card.damage} 傷害。`);
+  }
+  checkGameOver();
+  render();
+  return true;
+}
+
+function unitAttack(attackerId, targetType = "hero", targetId = null) {
+  if (state.over) return;
+  const atkSide = state.active === "player" ? state.player : state.enemy;
+  const defSide = state.active === "player" ? state.enemy : state.player;
+  const attacker = atkSide.board.find((u) => u.id === attackerId);
+  if (!attacker || !attacker.canAttack) return;
+
+  attacker.canAttack = false;
+
+  if (targetType === "unit") {
+    const defender = defSide.board.find((u) => u.id === targetId);
+    if (!defender) return;
+
+    defender.hp -= attacker.atk;
+    attacker.hp -= defender.atk;
+    addLog(`「${attacker.name}」攻擊「${defender.name}」。`);
+
+    if (defender.hp <= 0) {
+      defSide.board = defSide.board.filter((u) => u.id !== defender.id);
+      addLog(`「${defender.name}」陣亡。`);
+    }
+    if (attacker.hp <= 0) {
+      atkSide.board = atkSide.board.filter((u) => u.id !== attacker.id);
+      addLog(`「${attacker.name}」陣亡。`);
+      if (state.selectedAttackerId === attackerId) state.selectedAttackerId = null;
+    }
+  } else {
+    defSide.hp -= attacker.atk;
+    addLog(`「${attacker.name}」直擊主公，造成 ${attacker.atk} 傷害。`);
+  }
+
+  checkGameOver();
+  render();
+}
+
+function onPlayerUnitClick(unitId) {
+  if (state.active !== "player" || state.over) return;
+  const unit = state.player.board.find((u) => u.id === unitId);
+  if (!unit?.canAttack) return;
+  state.selectedAttackerId = state.selectedAttackerId === unitId ? null : unitId;
+  render();
+}
+
+function onEnemyUnitClick(unitId) {
+  if (state.active !== "player" || !state.selectedAttackerId || state.over) return;
+  unitAttack(state.selectedAttackerId, "unit", unitId);
+  state.selectedAttackerId = null;
+}
+
+function onEnemyHeroClick() {
+  if (state.active !== "player" || !state.selectedAttackerId || state.over) return;
+  unitAttack(state.selectedAttackerId, "hero");
+  state.selectedAttackerId = null;
+}
+
+function aiTurn() {
+  if (state.over || state.active !== "enemy") return;
+  const ai = state.enemy;
+  const player = state.player;
+
   let played = true;
   while (played) {
     played = false;
-    const idx = side.hand.findIndex((c) => c.cost <= side.energy);
-    if (idx >= 0 && side.board.length < BOARD_LIMIT) {
-      const card = side.hand.splice(idx, 1)[0];
-      side.energy -= card.cost;
-      side.board.push({ ...card });
-      addLog(`${tag} 召喚 ${card.name}（${card.atk}/${card.hp}）。`);
+
+    const spellIndex = ai.hand.findIndex((c) => c.type === "spell" && c.cost <= ai.energy);
+    if (spellIndex >= 0) {
+      if (player.board.length && Math.random() < 0.65) {
+        const target = player.board[Math.floor(Math.random() * player.board.length)];
+        castSpell("enemy", spellIndex, "unit", target.id);
+      } else {
+        castSpell("enemy", spellIndex, "hero");
+      }
+      played = true;
+      continue;
+    }
+
+    const unitIndex = ai.hand.findIndex((c) => c.type === "unit" && c.cost <= ai.energy);
+    if (unitIndex >= 0 && ai.board.length < MAX_BOARD) {
+      summonUnit("enemy", unitIndex);
       played = true;
     }
   }
+
+  [...ai.board].forEach((u) => {
+    if (!u.canAttack || state.over) return;
+    if (player.board.length && Math.random() < 0.7) {
+      const target = player.board[Math.floor(Math.random() * player.board.length)];
+      unitAttack(u.id, "unit", target.id);
+    } else {
+      unitAttack(u.id, "hero");
+    }
+  });
+
+  if (!state.over) {
+    state.active = "player";
+    startTurn("player");
+    addLog("你的回合開始。\n");
+    render();
+  }
 }
 
-function resolveAttacks(attackerSide, defenderSide, attackerTag, defenderTag) {
-  for (const unit of attackerSide.board) {
-    if (unit.hp <= 0) continue;
-
-    const defender = defenderSide.board.find((u) => u.hp > 0);
-    if (defender) {
-      defender.hp -= unit.atk;
-      unit.hp -= defender.atk;
-      addLog(`${attackerTag} ${unit.name} 攻擊 ${defenderTag} ${defender.name}。`);
-      if (defender.hp <= 0) addLog(`${defenderTag} ${defender.name} 陣亡。`);
-      if (unit.hp <= 0) addLog(`${attackerTag} ${unit.name} 陣亡。`);
+function checkGameOver() {
+  if (state.player.hp <= 0 || state.enemy.hp <= 0) {
+    state.over = true;
+    if (state.player.hp <= 0 && state.enemy.hp <= 0) {
+      addLog("雙方主公同歸於盡，平手！");
+    } else if (state.enemy.hp <= 0) {
+      addLog("你獲勝了！");
     } else {
-      defenderSide.hp -= unit.atk;
-      addLog(`${attackerTag} ${unit.name} 直擊主公造成 ${unit.atk} 傷害。`);
-      if (defenderSide.hp <= 0) break;
+      addLog("你落敗了，再戰一場！");
     }
   }
-
-  attackerSide.board = attackerSide.board.filter((u) => u.hp > 0);
-  defenderSide.board = defenderSide.board.filter((u) => u.hp > 0);
 }
 
-function checkWinner() {
-  const b = state.battle;
-  if (b.player.hp <= 0 && b.enemy.hp <= 0) {
-    b.over = true;
-    b.winner = "draw";
-  } else if (b.enemy.hp <= 0) {
-    b.over = true;
-    b.winner = "player";
-  } else if (b.player.hp <= 0) {
-    b.over = true;
-    b.winner = "enemy";
-  }
+function renderBoard(sideName) {
+  const side = state[sideName];
+  const el = sideName === "player" ? ui.playerBoard : ui.enemyBoard;
+  el.innerHTML = "";
 
-  if (b.over) {
-    const msg = b.winner === "draw" ? "平手" : b.winner === "player" ? "我方勝利" : "敵方勝利";
-    addLog(`戰鬥結束：${msg}`);
-    ui.battleState.textContent = `已結束（${msg}）`;
-  }
+  side.board.forEach((u) => {
+    const card = document.querySelector("#cardTemplate").content.firstElementChild.cloneNode(true);
+    card.querySelector(".card-title").textContent = u.name;
+    card.querySelector(".card-cost").textContent = u.cost;
+    card.querySelector(".stats").textContent = `攻 ${u.atk} / 血 ${u.hp}`;
+    card.querySelector(".card-text").textContent = u.canAttack ? "可攻擊" : "本回合不可攻擊";
+
+    if (!u.canAttack) card.classList.add("exhausted");
+
+    if (sideName === "player") {
+      card.addEventListener("click", () => onPlayerUnitClick(u.id));
+      if (state.selectedAttackerId === u.id) card.classList.add("selected");
+    } else {
+      card.addEventListener("click", () => onEnemyUnitClick(u.id));
+    }
+
+    el.append(card);
+  });
 }
 
-function runOneTurn() {
-  if (!state.battle || state.battle.over) return;
-  const { player, enemy } = state.battle;
+function renderHand() {
+  ui.playerHand.innerHTML = "";
+  state.player.hand.forEach((cardData, idx) => {
+    const card = document.querySelector("#cardTemplate").content.firstElementChild.cloneNode(true);
+    card.querySelector(".card-title").textContent = cardData.name;
+    card.querySelector(".card-cost").textContent = cardData.cost;
+    if (cardData.type === "unit") {
+      card.querySelector(".stats").textContent = `攻 ${cardData.atk} / 血 ${cardData.hp}`;
+    } else {
+      card.querySelector(".stats").textContent = "法術";
+    }
+    card.querySelector(".card-text").textContent = cardData.text;
 
-  addLog(`第 ${state.battle.turn} 回合開始`);
+    const canPlay = state.active === "player" && !state.over && cardData.cost <= state.player.energy;
+    card.disabled = !canPlay;
 
-  for (const side of [player, enemy]) {
-    side.maxEnergy = Math.min(10, side.maxEnergy + 1);
-    side.energy = side.maxEnergy;
-    draw(side, 1);
-  }
+    card.addEventListener("click", () => {
+      if (cardData.type === "unit") {
+        summonUnit("player", idx);
+      } else if (state.enemy.board.length) {
+        // 玩家法術會自動優先打最左邊敵方武將，沒有則打主公
+        castSpell("player", idx, "unit", state.enemy.board[0].id);
+      } else {
+        castSpell("player", idx, "hero");
+      }
+    });
 
-  playUnitsAutomatically(player, "我方");
-  playUnitsAutomatically(enemy, "敵方");
-
-  resolveAttacks(player, enemy, "我方", "敵方");
-  checkWinner();
-  if (!state.battle.over) {
-    resolveAttacks(enemy, player, "敵方", "我方");
-    checkWinner();
-  }
-
-  state.battle.turn += 1;
-  renderBattle();
+    ui.playerHand.append(card);
+  });
 }
 
-async function autoRunToEnd() {
-  if (!state.battle || state.battle.over || state.running) return;
-  state.running = true;
-  ui.nextTurnBtn.disabled = true;
-  ui.autoRunBtn.disabled = true;
+function render() {
+  ui.playerHp.textContent = Math.max(0, state.player.hp);
+  ui.enemyHp.textContent = Math.max(0, state.enemy.hp);
+  ui.playerEnergy.textContent = state.player.energy;
+  ui.playerMaxEnergy.textContent = state.player.maxEnergy;
+  ui.enemyEnergy.textContent = state.enemy.energy;
+  ui.enemyMaxEnergy.textContent = state.enemy.maxEnergy;
+  ui.playerDeck.textContent = state.player.deck.length;
+  ui.enemyDeck.textContent = state.enemy.deck.length;
+  ui.playerHandCount.textContent = state.player.hand.length;
+  ui.enemyHand.textContent = state.enemy.hand.length;
+  ui.turnLabel.textContent = `${state.turn}`;
+  ui.activeLabel.textContent = state.active === "player" ? "我方" : "敵方";
+  ui.endTurnBtn.disabled = state.active !== "player" || state.over;
 
-  while (state.battle && !state.battle.over) {
-    runOneTurn();
-    await new Promise((resolve) => window.setTimeout(resolve, 280));
-  }
+  ui.hint.textContent = state.over
+    ? "對局已結束，按「新遊戲」可重開。"
+    : state.selectedAttackerId
+      ? "已選定攻擊方，請點敵方武將或敵方主公。"
+      : "提示：先打出武將，再用武將攻擊敵方武將或主公。";
 
-  state.running = false;
-  setBattleControls(true);
-  ui.nextTurnBtn.disabled = state.battle?.over;
-  ui.autoRunBtn.disabled = state.battle?.over;
+  renderBoard("enemy");
+  renderBoard("player");
+  renderHand();
 }
 
-function renderBoard(sideEl, units) {
-  sideEl.innerHTML = "";
-  for (const u of units) {
-    const card = document.querySelector("#unitTemplate").content.firstElementChild.cloneNode(true);
-    card.querySelector(".name").textContent = u.name;
-    card.querySelector(".stats").textContent = `${u.atk} / ${u.hp}`;
-    sideEl.append(card);
-  }
-}
+ui.endTurnBtn.addEventListener("click", endTurn);
+ui.newGameBtn.addEventListener("click", resetGame);
+ui.enemyHeroCard.addEventListener("click", onEnemyHeroClick);
 
-function renderBattle() {
-  const b = state.battle;
-  if (!b) return;
-
-  ui.playerHp.textContent = Math.max(0, b.player.hp);
-  ui.enemyHp.textContent = Math.max(0, b.enemy.hp);
-  ui.playerEnergy.textContent = b.player.energy;
-  ui.playerMaxEnergy.textContent = b.player.maxEnergy;
-  ui.enemyEnergy.textContent = b.enemy.energy;
-  ui.enemyMaxEnergy.textContent = b.enemy.maxEnergy;
-  ui.playerDeckSize.textContent = b.player.deck.length;
-  ui.enemyDeckSize.textContent = b.enemy.deck.length;
-  ui.playerHandSize.textContent = b.player.hand.length;
-  ui.enemyHandSize.textContent = b.enemy.hand.length;
-  ui.turnNumber.textContent = b.turn;
-  ui.battleState.textContent = b.over ? "已結束" : "進行中";
-
-  ui.nextTurnBtn.disabled = b.over || state.running;
-  ui.autoRunBtn.disabled = b.over || state.running;
-
-  renderBoard(ui.playerBoard, b.player.board);
-  renderBoard(ui.enemyBoard, b.enemy.board);
-}
-
-ui.autoFillBtn.addEventListener("click", autoFillDeck);
-ui.resetDeckBtn.addEventListener("click", resetDeck);
-ui.startBattleBtn.addEventListener("click", initBattle);
-ui.nextTurnBtn.addEventListener("click", runOneTurn);
-ui.autoRunBtn.addEventListener("click", autoRunToEnd);
-ui.newMatchBtn.addEventListener("click", () => {
-  if (totalDeckCount() === DECK_TARGET) initBattle();
-});
-
-renderDeckBuilder();
+resetGame();
