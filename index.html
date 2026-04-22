@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>火鳳風格自動戰鬥 Web Card Game</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <h1>火鳳風格自動戰鬥 Web Card Game</h1>
+        <p>先組卡組，再讓戰鬥全自動進行。</p>
+      </header>
+
+      <section class="panel" id="deckBuilderPanel">
+        <h2>1) 組卡組（共 12 張）</h2>
+        <p class="sub">每張卡最多放 4 張。完成後按「開始自動戰鬥」。</p>
+        <div id="deckList" class="deck-list"></div>
+        <div class="deck-summary">
+          <span>目前張數：<strong id="deckCount">0</strong> / 12</span>
+          <button id="autoFillBtn">自動補滿卡組</button>
+          <button id="startBattleBtn" disabled>開始自動戰鬥</button>
+          <button id="resetDeckBtn">清空卡組</button>
+        </div>
+      </section>
+
+      <section class="panel" id="battlePanel">
+        <h2>2) 自動戰鬥</h2>
+        <div class="status-grid">
+          <article>
+            <h3>我方主公</h3>
+            <p>生命：<span id="playerHp"></span></p>
+            <p>能量：<span id="playerEnergy"></span>/<span id="playerMaxEnergy"></span></p>
+            <p>牌庫：<span id="playerDeckSize"></span> 手牌：<span id="playerHandSize"></span></p>
+          </article>
+          <article>
+            <h3>敵方主公</h3>
+            <p>生命：<span id="enemyHp"></span></p>
+            <p>能量：<span id="enemyEnergy"></span>/<span id="enemyMaxEnergy"></span></p>
+            <p>牌庫：<span id="enemyDeckSize"></span> 手牌：<span id="enemyHandSize"></span></p>
+          </article>
+          <article>
+            <h3>對局資訊</h3>
+            <p>回合：<span id="turnNumber">-</span></p>
+            <p>狀態：<span id="battleState">尚未開始</span></p>
+            <div class="actions">
+              <button id="nextTurnBtn" disabled>進行 1 回合</button>
+              <button id="autoRunBtn" disabled>自動打到結束</button>
+              <button id="newMatchBtn" disabled>同卡組再開一場</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="board-grid">
+          <div>
+            <h4>我方戰場</h4>
+            <div id="playerBoard" class="lane"></div>
+          </div>
+          <div>
+            <h4>敵方戰場</h4>
+            <div id="enemyBoard" class="lane"></div>
+          </div>
+        </div>
+
+        <h4>戰報</h4>
+        <div id="battleLog" class="log"></div>
+      </section>
+    </main>
+
+    <template id="unitTemplate">
+      <div class="unit-card">
+        <div class="name"></div>
+        <div class="stats"></div>
+      </div>
+    </template>
+
+    <script src="game.js"></script>
+  </body>
+</html>

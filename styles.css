@@ -1,0 +1,160 @@
+:root {
+  --bg: #13131d;
+  --panel: #1f2333;
+  --line: #ffffff2b;
+  --text: #e9edff;
+  --accent: #ffd166;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", system-ui, sans-serif;
+  background: radial-gradient(circle at top, #2b2f46, #111320 60%);
+  color: var(--text);
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.sub {
+  opacity: 0.85;
+  margin-top: -0.25rem;
+}
+
+.deck-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.6rem;
+}
+
+.deck-row {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.6rem;
+  background: #171b29;
+}
+
+.deck-row h4 {
+  margin: 0 0 0.35rem;
+}
+
+.deck-row p {
+  margin: 0.2rem 0;
+  font-size: 0.92rem;
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+button {
+  border: 1px solid var(--line);
+  background: #2e3550;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.deck-summary,
+.actions {
+  margin-top: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+}
+
+.status-grid article {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.65rem;
+  background: #171b29;
+}
+
+.status-grid h3,
+.board-grid h4 {
+  margin-top: 0;
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.lane {
+  min-height: 110px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.unit-card {
+  min-width: 95px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.4rem;
+  background: #232945;
+}
+
+.unit-card .name {
+  font-weight: 700;
+}
+
+.unit-card .stats {
+  font-size: 0.9rem;
+}
+
+.log {
+  height: 230px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0e101b;
+  padding: 0.55rem;
+}
+
+.log p {
+  margin: 0.2rem 0;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 800px) {
+  .board-grid {
+    grid-template-columns: 1fr;
+  }
+}
