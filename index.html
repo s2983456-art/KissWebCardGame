@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>烈焰三國 Web Card Game</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game">
+      <header class="topbar">
+        <h1>烈焰三國 Web Card Game</h1>
+        <div class="actions">
+          <button id="newGameBtn">新遊戲</button>
+          <button id="endTurnBtn">結束回合</button>
+        </div>
+      </header>
+
+      <section class="status-row">
+        <article class="hero enemy" id="enemyHeroCard">
+          <h2>敵方主公</h2>
+          <p>生命：<span id="enemyHp"></span></p>
+          <p>能量：<span id="enemyEnergy"></span>/<span id="enemyMaxEnergy"></span></p>
+          <p>牌庫：<span id="enemyDeck"></span> 手牌：<span id="enemyHand"></span></p>
+        </article>
+
+        <article class="center-info">
+          <p>回合：<strong id="turnLabel"></strong></p>
+          <p>目前行動方：<strong id="activeLabel"></strong></p>
+          <p id="hint">提示：先打出武將，再用武將攻擊敵方武將或主公。</p>
+        </article>
+
+        <article class="hero player" id="playerHeroCard">
+          <h2>我方主公</h2>
+          <p>生命：<span id="playerHp"></span></p>
+          <p>能量：<span id="playerEnergy"></span>/<span id="playerMaxEnergy"></span></p>
+          <p>牌庫：<span id="playerDeck"></span> 手牌：<span id="playerHandCount"></span></p>
+        </article>
+      </section>
+
+      <section class="board">
+        <div>
+          <h3>敵方戰場（最多 5 位）</h3>
+          <div class="lane" id="enemyBoard"></div>
+        </div>
+        <div>
+          <h3>我方戰場（最多 5 位）</h3>
+          <div class="lane" id="playerBoard"></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>我方手牌</h3>
+        <div class="hand" id="playerHand"></div>
+      </section>
+
+      <section>
+        <h3>戰報</h3>
+        <div class="log" id="log"></div>
+      </section>
+    </main>
+
+    <template id="cardTemplate">
+      <button class="card">
+        <div class="card-title"></div>
+        <div class="card-line">費用：<span class="card-cost"></span></div>
+        <div class="card-line stats"></div>
+        <div class="card-text"></div>
+      </button>
+    </template>
+
+    <script src="game.js"></script>
+  </body>
+</html>

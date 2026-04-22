@@ -1,0 +1,147 @@
+:root {
+  --bg: #12121a;
+  --panel: #1f1f2c;
+  --panel-alt: #2a2a3d;
+  --text: #f0f2ff;
+  --accent: #ffc857;
+  --danger: #f45b69;
+  --ok: #53dd6c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", system-ui, sans-serif;
+  background: radial-gradient(circle at top, #25253a, var(--bg) 55%);
+  color: var(--text);
+}
+
+.game {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button {
+  border: 1px solid #ffffff22;
+  background: var(--panel-alt);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.1);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.status-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.8rem;
+  margin-block: 1rem;
+}
+
+.hero,
+.center-info {
+  background: var(--panel);
+  border: 1px solid #ffffff22;
+  border-radius: 14px;
+  padding: 0.75rem;
+}
+
+.center-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.board > div,
+section {
+  margin-bottom: 0.9rem;
+}
+
+.lane,
+.hand {
+  min-height: 140px;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  background: #00000030;
+  border: 1px dashed #ffffff2f;
+  border-radius: 12px;
+  padding: 0.5rem;
+}
+
+.card {
+  width: 145px;
+  text-align: left;
+  background: linear-gradient(180deg, #313154, #1f1f35);
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  padding: 0.5rem;
+}
+
+.card.selected {
+  outline: 2px solid var(--accent);
+}
+
+.card.exhausted {
+  opacity: 0.7;
+}
+
+.card-title {
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.card-line {
+  font-size: 0.92rem;
+}
+
+.card-text {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  color: #d6d8ef;
+}
+
+.log {
+  height: 160px;
+  overflow: auto;
+  background: #0b0b12;
+  border: 1px solid #ffffff1f;
+  border-radius: 10px;
+  padding: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.log p {
+  margin: 0.2rem 0;
+}
+
+@media (max-width: 900px) {
+  .status-row {
+    grid-template-columns: 1fr;
+  }
+}
